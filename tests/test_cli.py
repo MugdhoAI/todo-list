@@ -56,3 +56,26 @@ def test_list_empty_collection_has_friendly_output(capsys, tmp_path: Path) -> No
 
     assert run(Namespace(command="list", status="all"), service) == 0
     assert capsys.readouterr().out.strip() == "No tasks found."
+
+
+def test_reopen_command(capsys, tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    task = service.add_task("Reopen me")
+    service.complete_task(task.id)
+
+    assert run(Namespace(command="reopen", task_id=task.id), service) == 0
+    assert "Reopened: Reopen me" in capsys.readouterr().out
+    assert service.list_tasks("pending") == [task]
+    assert service.list_tasks("completed") == []
+
+
+def test_edit_command(capsys, tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    task = service.add_task("Old title")
+
+    assert (
+        run(Namespace(command="edit", task_id=task.id, title="New title"), service)
+        == 0
+    )
+    assert "Updated: New title" in capsys.readouterr().out
+    assert service.list_tasks()[0].title == "New title"
