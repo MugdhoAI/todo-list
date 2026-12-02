@@ -110,7 +110,10 @@ class TaskService:
         for task in tasks:
             if task.id == normalized_id:
                 return task
-        matches = [task for task in tasks if task.id.startswith(normalized_id)]
+        folded_id = normalized_id.casefold()
+        matches = [
+            task for task in tasks if task.id.casefold().startswith(folded_id)
+        ]
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:

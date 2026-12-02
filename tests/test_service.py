@@ -201,3 +201,11 @@ def test_corrupt_storage_is_reported(tmp_path: Path) -> None:
     service = TaskService(JsonTaskStorage(path))
     with pytest.raises(StorageError, match="Could not read task file"):
         service.list_tasks()
+
+
+def test_id_prefix_matching_ignores_letter_case(tmp_path: Path) -> None:
+    service = make_service_with_ids(tmp_path, ["ABC123-first", "xyz789-second"])
+    completed = service.complete_task("abc1")
+    assert completed.id == "ABC123-first"
+    deleted = service.delete_task("XYZ7")
+    assert deleted.id == "xyz789-second"
