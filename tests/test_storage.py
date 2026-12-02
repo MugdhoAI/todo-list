@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -41,3 +42,13 @@ def test_whitespace_only_file_loads_as_no_tasks(tmp_path: Path) -> None:
     path = tmp_path / "tasks.json"
     path.write_text("  \n", encoding="utf-8")
     assert JsonTaskStorage(path).load() == []
+
+
+def test_duplicate_task_ids_are_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "tasks.json"
+    task = Task.create("123", "Write tests")
+    payload = [task.to_dict(), task.to_dict()]
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    storage = JsonTaskStorage(path)
+    with pytest.raises(StorageError, match="duplicate task IDs"):
+        storage.load()

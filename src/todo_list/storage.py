@@ -42,9 +42,12 @@ class JsonTaskStorage:
                 if not isinstance(item, dict):
                     raise ValueError("Task file contains a non-object entry")
                 tasks.append(Task.from_dict(item))
-            return tasks
         except ValueError as exc:
             raise StorageError("Task file contains invalid task data") from exc
+
+        if len({task.id for task in tasks}) != len(tasks):
+            raise StorageError("Task file contains duplicate task IDs")
+        return tasks
 
     def save(self, tasks: list[Task]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
