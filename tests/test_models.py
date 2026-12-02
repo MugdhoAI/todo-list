@@ -134,3 +134,28 @@ def test_from_dict_strips_surrounding_whitespace_from_title() -> None:
         }
     )
     assert task.title == "Write tests"
+
+
+def test_from_dict_rejects_unparseable_created_at() -> None:
+    with pytest.raises(ValueError, match="created_at must be a valid ISO 8601"):
+        Task.from_dict(
+            {
+                "id": "abc",
+                "title": "Write tests",
+                "completed": False,
+                "created_at": "not a timestamp",
+            }
+        )
+
+
+def test_from_dict_rejects_unparseable_completed_at() -> None:
+    with pytest.raises(ValueError, match="completed_at must be a valid ISO 8601"):
+        Task.from_dict(
+            {
+                "id": "abc",
+                "title": "Write tests",
+                "completed": True,
+                "created_at": "2026-11-08T00:00:00+00:00",
+                "completed_at": "yesterday",
+            }
+        )

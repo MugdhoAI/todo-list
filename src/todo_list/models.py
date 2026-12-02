@@ -4,6 +4,15 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 
 
+def _require_iso_timestamp(value: str, field: str) -> None:
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        raise ValueError(
+            f"Task {field} must be a valid ISO 8601 timestamp"
+        ) from None
+
+
 @dataclass(slots=True)
 class Task:
     id: str
@@ -68,6 +77,9 @@ class Task:
             raise ValueError("Completed task must have a completed_at timestamp")
         if not completed and completed_at is not None:
             raise ValueError("Pending task cannot have a completed_at timestamp")
+        _require_iso_timestamp(created_at, "created_at")
+        if completed_at is not None:
+            _require_iso_timestamp(completed_at, "completed_at")
 
         return cls(
             id=task_id,
