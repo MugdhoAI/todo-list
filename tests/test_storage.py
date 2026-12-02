@@ -29,3 +29,15 @@ def test_non_utf8_file_is_reported_as_storage_error(tmp_path: Path) -> None:
     storage = JsonTaskStorage(path)
     with pytest.raises(StorageError, match="Could not read task file"):
         storage.load()
+
+
+def test_empty_file_loads_as_no_tasks(tmp_path: Path) -> None:
+    path = tmp_path / "tasks.json"
+    path.write_text("", encoding="utf-8")
+    assert JsonTaskStorage(path).load() == []
+
+
+def test_whitespace_only_file_loads_as_no_tasks(tmp_path: Path) -> None:
+    path = tmp_path / "tasks.json"
+    path.write_text("  \n", encoding="utf-8")
+    assert JsonTaskStorage(path).load() == []

@@ -21,8 +21,16 @@ class JsonTaskStorage:
             return []
 
         try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
-        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            text = self.path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise StorageError(f"Could not read task file: {self.path}") from exc
+
+        if not text.strip():
+            return []
+
+        try:
+            raw = json.loads(text)
+        except json.JSONDecodeError as exc:
             raise StorageError(f"Could not read task file: {self.path}") from exc
 
         if not isinstance(raw, list):
