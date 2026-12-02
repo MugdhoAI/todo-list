@@ -122,3 +122,15 @@ def test_from_dict_rejects_wrong_types() -> None:
                 "completed_at": 123,
             }
         )
+
+
+def test_from_dict_strips_surrounding_whitespace_from_title() -> None:
+    task = Task.from_dict(
+        {
+            "id": "abc",
+            "title": "  Write tests  ",
+            "completed": False,
+            "created_at": "2026-11-08T00:00:00+00:00",
+        }
+    )
+    assert task.title == "Write tests"

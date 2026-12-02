@@ -71,7 +71,7 @@ class Task:
 
         return cls(
             id=task_id,
-            title=title,
+            title=normalized_title,
             completed=completed,
             created_at=created_at,
             completed_at=completed_at,
