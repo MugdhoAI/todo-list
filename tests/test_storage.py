@@ -52,3 +52,16 @@ def test_duplicate_task_ids_are_rejected(tmp_path: Path) -> None:
     storage = JsonTaskStorage(path)
     with pytest.raises(StorageError, match="duplicate task IDs"):
         storage.load()
+
+
+def test_missing_file_loads_as_no_tasks(tmp_path: Path) -> None:
+    storage = JsonTaskStorage(tmp_path / "tasks.json")
+    assert storage.load() == []
+
+
+def test_non_array_file_is_rejected(tmp_path: Path) -> None:
+    path = tmp_path / "tasks.json"
+    path.write_text('{"tasks": []}', encoding="utf-8")
+    storage = JsonTaskStorage(path)
+    with pytest.raises(StorageError, match="must contain a JSON array"):
+        storage.load()
