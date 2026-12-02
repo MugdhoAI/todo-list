@@ -87,7 +87,7 @@ Mark a task complete using its ID:
 todo done TASK_ID
 ```
 
-Wherever a command takes a TASK_ID, a unique prefix of the ID works too, for example the first 8 characters shown by `todo list`. If a prefix matches more than one task, the command reports the ambiguity instead of guessing.
+Wherever a command takes a TASK_ID, a unique prefix of the ID works too, for example the first 8 characters shown by `todo list`. Prefix matching ignores letter case. If a prefix matches more than one task, the command reports the ambiguity and lists the matching IDs instead of guessing.
 
 Reopen a completed task:
 
@@ -154,6 +154,9 @@ This keeps business behavior testable without invoking the command line and make
 
 ```text
 todo-list/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── .gitignore
 ├── README.md
 ├── pyproject.toml
@@ -179,7 +182,7 @@ Run the complete test suite with:
 python -m pytest
 ```
 
-The tests cover task creation and validation, completion, reopening, editing, deletion, clearing completed tasks, task counts, filtering, title search, missing-task errors, corrupt storage, and persistence round trips.
+The tests cover task creation and validation, completion, reopening, editing, deletion, clearing completed tasks, task counts, filtering, title search, missing-task errors, corrupt storage, duplicate task IDs, empty task files, and persistence round trips.
 
 ## License
 
