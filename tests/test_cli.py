@@ -99,3 +99,33 @@ def test_clear_command_wording_for_zero_one_and_many(capsys, tmp_path: Path) -> 
     assert run(Namespace(command="clear"), service) == 0
     assert capsys.readouterr().out.strip() == "Cleared 2 completed tasks."
     assert service.list_tasks() == []
+
+
+def test_stats_command_prints_counts_by_status(capsys, tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    done = service.add_task("Done one")
+    service.add_task("Still open")
+    service.complete_task(done.id)
+
+    assert run(Namespace(command="stats"), service) == 0
+    output = capsys.readouterr().out
+    assert "Total: 2" in output
+    assert "Pending: 1" in output
+    assert "Completed: 1" in output
+
+
+def test_list_command_filters_by_status(capsys, tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    done = service.add_task("Done one")
+    service.add_task("Still open")
+    service.complete_task(done.id)
+
+    assert run(Namespace(command="list", status="pending"), service) == 0
+    output = capsys.readouterr().out
+    assert "Still open" in output
+    assert "Done one" not in output
+
+    assert run(Namespace(command="list", status="completed"), service) == 0
+    output = capsys.readouterr().out
+    assert "Done one" in output
+    assert "Still open" not in output
