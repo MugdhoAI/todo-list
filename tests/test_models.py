@@ -174,3 +174,15 @@ def test_create_rejects_empty_title() -> None:
 def test_create_rejects_over_limit_title() -> None:
     with pytest.raises(ValueError, match="cannot exceed 200 characters"):
         Task.create("abc", "x" * 201)
+
+
+def test_from_dict_accepts_title_of_exactly_200_characters() -> None:
+    task = Task.from_dict(
+        {
+            "id": "abc",
+            "title": "x" * 200,
+            "completed": False,
+            "created_at": "2026-11-08T00:00:00+00:00",
+        }
+    )
+    assert len(task.title) == 200

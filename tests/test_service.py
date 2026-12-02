@@ -149,10 +149,11 @@ def test_search_tasks_is_case_insensitive_and_matches_partial_titles(
     service = make_service(tmp_path)
     first = service.add_task("Finish Python project")
     second = service.add_task("Review Python tests")
-    service.add_task("Buy groceries")
+    third = service.add_task("Buy groceries")
 
     assert service.search_tasks("PYTHON") == [first, second]
-    assert service.search_tasks("grocer")
+    assert service.search_tasks("grocer") == [third]
+    assert service.search_tasks("  python  ") == [first, second]
 
 
 def test_empty_search_query_is_rejected(tmp_path: Path) -> None:
@@ -219,3 +220,9 @@ def test_ambiguous_id_prefix_error_lists_the_matching_ids(tmp_path: Path) -> Non
         service.complete_task("abc")
     assert "abc123-first" in str(excinfo.value)
     assert "abc999-second" in str(excinfo.value)
+
+
+def test_title_of_exactly_200_characters_is_accepted(tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+    task = service.add_task("x" * 200)
+    assert task.title == "x" * 200
