@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 
 from . import __version__
+from .models import Task
 from .service import TaskNotFoundError, TaskService
 from .storage import JsonTaskStorage, StorageError
 
@@ -63,7 +64,7 @@ def data_path() -> Path:
     return Path.home() / ".todo-list" / "tasks.json"
 
 
-def format_task(task) -> str:
+def format_task(task: Task) -> str:
     marker = "x" if task.completed else " "
     return f"[{marker}] {task.id}  {task.title}"
 
@@ -138,7 +139,6 @@ def main() -> int:
         return run(args, service)
     except (TaskNotFoundError, StorageError, ValueError) as exc:
         parser.error(str(exc))
-    return 2
 
 
 if __name__ == "__main__":
