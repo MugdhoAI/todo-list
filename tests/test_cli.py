@@ -79,3 +79,23 @@ def test_edit_command(capsys, tmp_path: Path) -> None:
     )
     assert "Updated: New title" in capsys.readouterr().out
     assert service.list_tasks()[0].title == "New title"
+
+
+def test_clear_command_wording_for_zero_one_and_many(capsys, tmp_path: Path) -> None:
+    service = make_service(tmp_path)
+
+    assert run(Namespace(command="clear"), service) == 0
+    assert capsys.readouterr().out.strip() == "Cleared 0 completed tasks."
+
+    first = service.add_task("Done one")
+    service.complete_task(first.id)
+    assert run(Namespace(command="clear"), service) == 0
+    assert capsys.readouterr().out.strip() == "Cleared 1 completed task."
+
+    second = service.add_task("Done two")
+    third = service.add_task("Done three")
+    service.complete_task(second.id)
+    service.complete_task(third.id)
+    assert run(Namespace(command="clear"), service) == 0
+    assert capsys.readouterr().out.strip() == "Cleared 2 completed tasks."
+    assert service.list_tasks() == []
