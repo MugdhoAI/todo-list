@@ -21,3 +21,11 @@ def test_non_object_entry_is_reported_instead_of_dropped(tmp_path: Path) -> None
     storage = JsonTaskStorage(path)
     with pytest.raises(StorageError, match="invalid task data"):
         storage.load()
+
+
+def test_non_utf8_file_is_reported_as_storage_error(tmp_path: Path) -> None:
+    path = tmp_path / "tasks.json"
+    path.write_bytes(b"\xff\xfe\x00 not utf-8")
+    storage = JsonTaskStorage(path)
+    with pytest.raises(StorageError, match="Could not read task file"):
+        storage.load()
