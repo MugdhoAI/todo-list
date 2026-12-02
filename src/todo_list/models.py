@@ -23,9 +23,14 @@ class Task:
 
     @classmethod
     def create(cls, task_id: str, title: str) -> "Task":
+        normalized_title = title.strip()
+        if not normalized_title:
+            raise ValueError("Task title cannot be empty")
+        if len(normalized_title) > 200:
+            raise ValueError("Task title cannot exceed 200 characters")
         return cls(
             id=task_id,
-            title=title,
+            title=normalized_title,
             created_at=datetime.now(timezone.utc).isoformat(),
         )
 

@@ -159,3 +159,18 @@ def test_from_dict_rejects_unparseable_completed_at() -> None:
                 "completed_at": "yesterday",
             }
         )
+
+
+def test_create_strips_surrounding_whitespace_from_title() -> None:
+    task = Task.create("abc", "  Write tests  ")
+    assert task.title == "Write tests"
+
+
+def test_create_rejects_empty_title() -> None:
+    with pytest.raises(ValueError, match="title cannot be empty"):
+        Task.create("abc", "   ")
+
+
+def test_create_rejects_over_limit_title() -> None:
+    with pytest.raises(ValueError, match="cannot exceed 200 characters"):
+        Task.create("abc", "x" * 201)
