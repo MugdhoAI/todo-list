@@ -209,3 +209,13 @@ def test_id_prefix_matching_ignores_letter_case(tmp_path: Path) -> None:
     assert completed.id == "ABC123-first"
     deleted = service.delete_task("XYZ7")
     assert deleted.id == "xyz789-second"
+
+
+def test_ambiguous_id_prefix_error_lists_the_matching_ids(tmp_path: Path) -> None:
+    from todo_list.service import AmbiguousTaskIdError
+
+    service = make_service_with_ids(tmp_path, ["abc123-first", "abc999-second"])
+    with pytest.raises(AmbiguousTaskIdError) as excinfo:
+        service.complete_task("abc")
+    assert "abc123-first" in str(excinfo.value)
+    assert "abc999-second" in str(excinfo.value)

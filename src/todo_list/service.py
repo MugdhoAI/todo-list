@@ -117,7 +117,9 @@ class TaskService:
         if len(matches) == 1:
             return matches[0]
         if len(matches) > 1:
+            matched_ids = ", ".join(task.id for task in matches)
             raise AmbiguousTaskIdError(
-                f"Task ID prefix matches {len(matches)} tasks: {normalized_id}"
+                f"Task ID prefix matches {len(matches)} tasks: "
+                f"{normalized_id} ({matched_ids})"
             )
         raise TaskNotFoundError(f"Task not found: {normalized_id}")
